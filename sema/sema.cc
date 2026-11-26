@@ -121,7 +121,6 @@ void Sema::VisitConstantDeclaration(ConstantDeclaration* const_decl) {
   }
 
   if (const_decl->init_value()->type() != const_decl->type()) {
-    std::abort();
     Diag(DiagnosticID::kInitValueTypeMismatch,
          const_decl->init_value()->location());
     return;

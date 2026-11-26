@@ -26,6 +26,8 @@ class Use {
 
   User* user() const { return parent_; }
 
+  Use* next() const { return next_; }
+
  private:
   void AddToList(Use** list);
   void RemoveFromList();

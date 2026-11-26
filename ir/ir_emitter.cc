@@ -1,5 +1,7 @@
 #include "ir/ir_emitter.h"
 
+#include <regex>
+
 #include "ast/ast.h"
 #include "base/logging.h"
 #include "base/type_casts.h"
@@ -81,6 +83,7 @@ void IREmitter::VisitFunctionDeclaration(FunctionDeclaration* fun_decl) {
 
   FunctionScope function_scope(*this);
 
+  function_ = function;
   entry_ = BasicBlock::Create(ctx_, "entry", *function);
   builder_.SetInsertPoint(entry_);
   alloca_insert_point_ = entry_->inst_list().end();
@@ -234,6 +237,14 @@ Instruction* IREmitter::EmitBinaryOperation(BinaryOperation* bin_op) {
     return builder_.CreateStore(rhs, lhs);
   }
 
+  if (bin_op->op() == BinaryOperator::kLAnd) {
+    return EmitLogicalAndExpr(bin_op->lhs(), bin_op->rhs());
+  }
+
+  if (bin_op->op() == BinaryOperator::kLOr) {
+    return EmitLogicalOrExpr(bin_op->lhs(), bin_op->rhs());
+  }
+
   Instruction* result{};
   bool is_float_op = Type::IsFloat(bin_op->lhs()->type());
 
@@ -322,11 +333,14 @@ Instruction* IREmitter::EmitBinaryOperation(BinaryOperation* bin_op) {
       }
       break;
     case BinaryOperator::kLAnd:
+      NOTREACHED();
       break;
     case BinaryOperator::kLOr:
+      NOTREACHED();
       break;
     case BinaryOperator::kAssign:
       NOTREACHED();
+      break;
   }
 
   // Convert type to match the dest type.
@@ -338,6 +352,113 @@ Instruction* IREmitter::EmitBinaryOperation(BinaryOperation* bin_op) {
   }
 
   return result;
+}
+
+Instruction* IREmitter::EmitLogicalAndExpr(Expression* lhs, Expression* rhs) {
+  BasicBlock* cont_block = BasicBlock::Create(ctx_, "land.end", *function_);
+  BasicBlock* rhs_block = BasicBlock::Create(ctx_, "land.rhs", *function_);
+
+  // Branch on lhs first, if it is false, go the failure (cont) block.
+  EmitBranchOnBoolExpr(rhs, rhs_block, cont_block);
+
+  // PHINode* phi = PHINode::Create(Type::GetInt1Type(ctx_), 2);
+
+  return {};
+}
+
+Instruction* IREmitter::EmitLogicalOrExpr(Expression* lhs, Expression* rhs) {
+  return {};
+}
+
+void IREmitter::EmitBranchOnBoolExpr(Expression* cond, BasicBlock* true_block,
+                                     BasicBlock* false_block) {
+  if (auto* bin_op = DynamicTo<BinaryOperation>(cond)) {
+    if (bin_op->op() == BinaryOperator::kLAnd) {
+      BasicBlock* lhs_true =
+          BasicBlock::Create(ctx_, "land.lhs.true", *function_);
+      EmitBranchOnBoolExpr(bin_op->lhs(), lhs_true, false_block);
+      EmitBlock(lhs_true);
+      EmitBranchOnBoolExpr(bin_op->rhs(), true_block, false_block);
+      return;
+    }
+    if (bin_op->op() == BinaryOperator::kLOr) {
+      BasicBlock* lhs_false =
+          BasicBlock::Create(ctx_, "lor.lhs.false", *function_);
+      EmitBranchOnBoolExpr(bin_op->lhs(), true_block, lhs_false);
+      EmitBlock(lhs_false);
+      EmitBranchOnBoolExpr(bin_op->rhs(), true_block, false_block);
+      return;
+    }
+  }
+
+  if (auto* uop = DynamicTo<UnaryOperation>(cond)) {
+    // TDOO:
+    (void)uop;
+    return;
+  }
+
+  // Emit code with general cases.
+  Value* cond_value = EvaluateExprAsBool(cond);
+  builder_.CreateCondBr(cond_value, true_block, false_block);
+}
+
+void IREmitter::EmitBlock(BasicBlock* basic_block) {
+  BasicBlock* current_basic_block = builder_.insert_block();
+
+  // Fall out of the current block if necessary.
+  EmitBranch(basic_block);
+
+  // Place the block after the current block.
+  current_basic_block->InsertAfter(basic_block);
+
+  builder_.SetInsertPoint(basic_block);
+}
+
+void IREmitter::EmitBranch(BasicBlock* target) {
+  BasicBlock* current_basic_block = builder_.insert_block();
+
+  if (!current_basic_block || current_basic_block->terminator()) {
+    // The previous block is already terminated
+  } else {
+    // Otherwise, create a fall-through branch.
+    builder_.CreateBr(target);
+  }
+
+  builder_.ClearInsertionPoint();
+}
+
+Value* IREmitter::EvaluateExprAsBool(Expression* expr) {
+  Value* result = EmitExpression(expr);
+  return EmitConversionToBool(result);
+}
+
+Value* IREmitter::EmitConversionToBool(Value* value) {
+  Type* type = value->type();
+  if (Type::IsFloat(type)) {
+    Value* zero = Constant::GetNullValue(type);
+    return builder_.CreateFCmpUNe(value, zero, "tobool");
+  }
+
+  if (Type::IsInt(type)) {
+    return EmitIntToBoolConversion(value);
+  }
+
+  DCHECK(Type::IsInt1(type));
+  return value;
+}
+
+Value* IREmitter::EmitIntToBoolConversion(Value* value) {
+  if (auto* zext = DynamicTo<ZExtInst>(value)) {
+    if (Type::IsInt1(zext->src_type())) {
+      Value* result = zext->op(0);
+      if (zext->use_empty()) {
+        zext->RemoveFromList();
+      }
+      return result;
+    }
+  }
+  Value* zero = Constant::GetNullValue(value->type());
+  return builder_.CreateICmpNe(value, zero, "tobool");
 }
 
 void IREmitter::VisitReturnStatement(ReturnStatement* return_stmt) {

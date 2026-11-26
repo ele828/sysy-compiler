@@ -13,9 +13,9 @@ Instruction::Instruction(Operation op, Type* type, AllocInfo alloc_info)
            type, alloc_info) {}
 
 Instruction::Instruction(Operation op, Type* type, HungOffAllocInfo alloc_info)
-: User(static_cast<ValueID>(static_cast<uint8_t>(ValueID::kInstruction) +
-                              static_cast<uint8_t>(op)),
-         type, alloc_info) {}
+    : User(static_cast<ValueID>(static_cast<uint8_t>(ValueID::kInstruction) +
+                                static_cast<uint8_t>(op)),
+           type, alloc_info) {}
 
 void Instruction::Destroy(uint32_t op, PassKey<Value>) {
   switch (static_cast<Operation>(op)) {
@@ -79,11 +79,17 @@ void Instruction::Destroy(uint32_t op, PassKey<Value>) {
     case Operation::kCmpEnd:
       NOTREACHED();
       break;
+    case Operation::kTerm:
+      NOTREACHED();
+      break;
     case Operation::kReturn:
       delete static_cast<ReturnInst*>(this);
       break;
     case Operation::kBranch:
       delete static_cast<BranchInst*>(this);
+      break;
+    case Operation::kTermEnd:
+      NOTREACHED();
       break;
     case Operation::kPHI:
       delete static_cast<PHINode*>(this);
@@ -180,9 +186,9 @@ BranchInst::BranchInst(BasicBlock* if_true, BasicBlock* if_false,
   op<-1>() = if_true;
 }
 
- PHINode::PHINode(Type* type, size_t num_reserved_values)
-   : Instruction(Operation::kPHI, type, alloc_info),
-     reserved_space_(num_reserved_values) {
+PHINode::PHINode(Type* type, size_t num_reserved_values)
+    : Instruction(Operation::kPHI, type, alloc_info),
+      reserved_space_(num_reserved_values) {
   User::AllocHungOffUses(num_reserved_values, true);
 }
 
@@ -194,7 +200,5 @@ void PHINode::GrowOperands() {
   reserved_space_ = ops;
   GrowHungOffUsers(reserved_space_, true);
 }
-
-
 
 }  // namespace sysy

@@ -129,12 +129,13 @@ class IRBuilder {
     return Insert(BranchInst::Create(dest));
   }
 
-  BranchInst* CreateCondBr(Value* condition, BasicBlock* if_true, BasicBlock* if_false) {
+  BranchInst* CreateCondBr(Value* condition, BasicBlock* if_true,
+                           BasicBlock* if_false) {
     return Insert(BranchInst::Create(if_true, if_false, condition));
   }
 
   PHINode* CreatePHI(Type* type, uint32_t num_reserved_values,
-                   std::string_view name) {
+                     std::string_view name) {
     return Insert(PHINode::Create(type, num_reserved_values), name);
   }
 
@@ -147,6 +148,10 @@ class IRBuilder {
   }
 
   void SetInsertPoint(BasicBlock* basic_block) { basic_block_ = basic_block; }
+
+  void ClearInsertionPoint() { basic_block_ = nullptr; }
+
+  BasicBlock* insert_block() const { return basic_block_; }
 
  private:
   template <typename InstType>

@@ -2,6 +2,7 @@
 
 #include "base/linked_list.h"
 #include "core/global_context.h"
+#include "ir/instruction.h"
 #include "ir/value.h"
 
 namespace sysy {
@@ -25,6 +26,13 @@ class BasicBlock : public Value, public base::LinkNode<BasicBlock> {
 
   InstListType& inst_list() { return inst_list_; }
   const InstListType& inst_list() const { return inst_list_; }
+
+  const Instruction* terminator() const {
+    if (inst_list_.empty() || !inst_list_.tail()->value()->is_terminator()) {
+      return nullptr;
+    }
+    return inst_list_.tail()->value();
+  }
 
   static bool classof(const Value& v) { return v.id() == ValueID::kBasicBlock; }
 

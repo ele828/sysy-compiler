@@ -47,8 +47,11 @@ class Instruction : public User, public base::LinkNode<Instruction> {
     kFCmp,
     kCmpEnd,
 
+    kTerm,
     kReturn,
     kBranch,
+    kTermEnd,
+
     kPHI,
   };
 
@@ -65,6 +68,10 @@ class Instruction : public User, public base::LinkNode<Instruction> {
   void InsertAfter(InsertPoint insert_after);
 
   BasicBlock* parent() const { return parent_; }
+
+  bool is_terminator() const {
+    return op_code() > Operation::kTerm && op_code() < Operation::kTermEnd;
+  }
 
   static bool classof(const Value& v) { return v.id() >= Value::kInstruction; }
 
@@ -377,7 +384,7 @@ class BranchInst : public Instruction {
 class PHINode : public Instruction {
   constexpr static HungOffAllocInfo alloc_info;
 
-public:
+ public:
   static PHINode* Create(Type* type, uint32_t num_reserved_value) {
     return new (alloc_info) PHINode(type, num_reserved_value);
   }
@@ -428,7 +435,7 @@ public:
     return IsA<Instruction>(v) && classof(To<Instruction>(v));
   }
 
-private:
+ private:
   PHINode(Type* type, size_t num_reserved_values);
 
   void GrowOperands();

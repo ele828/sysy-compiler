@@ -10,6 +10,8 @@ class Constant : public User {
     return v.id() >= ValueID::kConstant && v.id() <= ValueID::kConstantEnd;
   }
 
+  static Value* GetNullValue(Type* type);
+
  protected:
   Constant(ValueID id, Type* type, AllocInfo info) : User(id, type, info) {}
 };

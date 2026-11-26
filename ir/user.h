@@ -66,13 +66,13 @@ class User : public Value {
   void GrowHungOffUsers(size_t n, bool is_phi = false);
 
  private:
-  Use* intrusive_operands() { return reinterpret_cast<Use*>(this) - num_user_operands(); }
+  Use* intrusive_operands() {
+    return reinterpret_cast<Use*>(this) - num_user_operands();
+  }
 
   Use* operands_end() { return operands() + num_of_operands(); }
 
-  Use*& hung_off_operands() {
-    return *(reinterpret_cast<Use**>(this) - 1);
-  }
+  Use*& hung_off_operands() { return *(reinterpret_cast<Use**>(this) - 1); }
 
   const Use* hung_off_operands() const {
     return *(reinterpret_cast<const Use* const*>(this) - 1);

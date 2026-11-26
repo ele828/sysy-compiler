@@ -681,4 +681,29 @@ TEST(IREmitter, EmitImplicitCastSI2FP) {
   EXPECT_EQ(output, dedent(expected));
 }
 
+TEST(IREmitter, EmitLAnd) {
+  const char* source = R"(
+    int main() {
+      int a = 0;
+      float b = a;
+      return 0;
+    }
+  )";
+  std::string output = EmitIR(source);
+  const char* expected = R"(
+    define dso_local i32 @main() {
+    .entry:
+      %a = alloca i32, align 4
+      %b = alloca float, align 4
+      store i32 0, ptr %a, align 4
+      %0 = load i32, ptr %a, align 4
+      %conv = sitofp i32 %0 to float
+      store float %conv, ptr %b, align 4
+      ret i32 0
+    }
+  )";
+
+  EXPECT_EQ(output, dedent(expected));
+}
+
 }  // namespace sysy::test

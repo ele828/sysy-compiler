@@ -3,6 +3,7 @@
 #include "ast/ast.h"
 #include "ast/ast_recursive_visitor.h"
 #include "core/global_context.h"
+#include "ir/basic_block.h"
 #include "ir/instruction.h"
 #include "ir/ir_builder.h"
 #include "ir/module.h"
@@ -45,6 +46,23 @@ class IREmitter final : public AstRecursiveVisitor<IREmitter> {
 
   Instruction* EmitBinaryOperation(BinaryOperation* bin_op);
 
+  Instruction* EmitLogicalAndExpr(Expression* lhs, Expression* rhs);
+
+  Instruction* EmitLogicalOrExpr(Expression* lhs, Expression* rhs);
+
+  void EmitBlock(BasicBlock* basic_block);
+
+  void EmitBranch(BasicBlock* target);
+
+  void EmitBranchOnBoolExpr(Expression* cond, BasicBlock* true_block,
+                            BasicBlock* false_block);
+
+  Value* EvaluateExprAsBool(Expression* expr);
+
+  Value* EmitConversionToBool(Value* value);
+
+  Value* EmitIntToBoolConversion(Value* value);
+
   Argument* EmitFunctionParameter(ParameterDeclaration* param);
 
   Value* EmitDeclarationReference(DeclarationReference* expr);
@@ -58,6 +76,7 @@ class IREmitter final : public AstRecursiveVisitor<IREmitter> {
     explicit FunctionScope(IREmitter& ir_emitter) : ir_emitter_(ir_emitter) {}
 
     ~FunctionScope() {
+      ir_emitter_.function_ = nullptr;
       ir_emitter_.entry_ = nullptr;
       ir_emitter_.alloca_insert_point_ = nullptr;
       ir_emitter_.local_decl_map_.clear();
@@ -72,6 +91,7 @@ class IREmitter final : public AstRecursiveVisitor<IREmitter> {
   IRBuilder builder_;
 
   // Function related data are managed by FunctionScope
+  Function* function_{};
   BasicBlock* entry_{};
   Instruction::InsertPoint alloca_insert_point_{};
   std::unordered_map<Declaration*, Value*> local_decl_map_;
