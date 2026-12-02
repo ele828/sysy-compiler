@@ -162,6 +162,8 @@ class GlobalContext final {
   std::unordered_map<int, unique_value<ConstantInt>> int_constants_;
   std::unordered_map<float, unique_value<ConstantFP>> fp_constants_;
   ConstantArraySet array_constants_;
+  ConstantInt* true_value_;
+  ConstantInt* false_value_;
 
   std::unordered_map<const Value*, ValueName*> value_names_;
 

@@ -8,6 +8,7 @@
 #include "core/evaluator.h"
 #include "core/type.h"
 #include "ir/basic_block.h"
+#include "ir/cfg.h"
 #include "ir/constant.h"
 #include "ir/constants.h"
 #include "ir/function.h"
@@ -361,9 +362,23 @@ Instruction* IREmitter::EmitLogicalAndExpr(Expression* lhs, Expression* rhs) {
   // Branch on lhs first, if it is false, go the failure (cont) block.
   EmitBranchOnBoolExpr(rhs, rhs_block, cont_block);
 
-  // PHINode* phi = PHINode::Create(Type::GetInt1Type(ctx_), 2);
+  PHINode* phi = PHINode::Create(Type::GetInt1Type(ctx_), 2);
+  for (pred_iterator pi = pred_begin(cont_block); pi != pred_end(cont_block);
+       ++pi) {
+    phi->AddIncoming(ConstantInt::GetBool(ctx_, false), &*pi);
+  }
 
-  return {};
+  EmitBlock(rhs_block);
+  Value* rhs_cond = EvaluateExprAsBool(rhs);
+
+  // Re-acquire rhs block, as there may be subblocks inserted in
+  // EvaluateExprAsBool.
+  rhs_block = builder_.insert_block();
+
+  EmitBlock(cont_block);
+  phi->AddIncoming(rhs_cond, rhs_block);
+
+  return builder_.CreateZExtInst(phi, Type::GetInt1Type(ctx_), "land.ext");
 }
 
 Instruction* IREmitter::EmitLogicalOrExpr(Expression* lhs, Expression* rhs) {
@@ -409,7 +424,7 @@ void IREmitter::EmitBlock(BasicBlock* basic_block) {
   EmitBranch(basic_block);
 
   // Place the block after the current block.
-  current_basic_block->InsertAfter(basic_block);
+  basic_block->InsertAfter(current_basic_block);
 
   builder_.SetInsertPoint(basic_block);
 }

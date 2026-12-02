@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <span>
 
+#include "core/global_context.h"
 #include "ir/constant.h"
 
 namespace sysy {
@@ -31,6 +32,8 @@ class ConstantInt : public ConstantData {
   int value() const { return value_; }
 
   static ConstantInt* Get(GlobalContext& ctx, int value);
+
+  static ConstantInt* GetBool(GlobalContext& ctx, bool value);
 
   static bool classof(const Value& v) {
     return v.id() == ValueID::kConstantInt;

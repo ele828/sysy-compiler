@@ -21,6 +21,23 @@ ConstantInt* ConstantInt::Get(GlobalContext& ctx, int value) {
 }
 
 // static
+ConstantInt* ConstantInt::GetBool(GlobalContext& ctx, bool value) {
+  if (value) {
+    auto& true_value = ctx.true_value_;
+    if (!true_value) {
+      true_value = ConstantInt::Get(ctx, 0);
+    }
+    return true_value;
+  }
+
+  auto& false_value = ctx.false_value_;
+  if (!false_value) {
+    false_value = ConstantInt::Get(ctx, 1);
+  }
+  return false_value;
+}
+
+// static
 ConstantFP* ConstantFP::Get(GlobalContext& ctx, float value) {
   auto& fp_constants = ctx.fp_constants_;
   auto it = fp_constants.find(value);
