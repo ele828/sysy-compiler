@@ -76,7 +76,7 @@ class Value {
     bool operator!=(const use_iterator_impl& x) const { return !operator==(x); }
 
     // pre-increment
-    use_iterator_impl& operator++() const {
+    use_iterator_impl& operator++() {
       DCHECK(use_);
       use_ = use_->next();
       return *this;

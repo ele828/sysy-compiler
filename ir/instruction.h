@@ -67,7 +67,8 @@ class Instruction : public User, public base::LinkNode<Instruction> {
 
   void InsertAfter(InsertPoint insert_after);
 
-  BasicBlock* parent() const { return parent_; }
+  BasicBlock* parent() { return parent_; }
+  const BasicBlock* parent() const { return parent_; }
 
   bool is_terminator() const {
     return op_code() > Operation::kTerm && op_code() < Operation::kTermEnd;

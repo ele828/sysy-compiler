@@ -19,7 +19,7 @@ class PredIterator {
   using value_type = BasicBlock;
   using difference_type = std::ptrdiff_t;
   using pointer = value_type*;
-  using reference = value_type&;
+  using reference = value_type*;
 
   PredIterator() = default;
   explicit PredIterator(BasicBlock* bb) : it_(bb->user_begin()) {
@@ -30,7 +30,7 @@ class PredIterator {
   bool operator==(const Self& x) const { return it_ == x.it_; }
   bool operator!=(const Self& x) const { return !operator==(x); }
 
-  reference operator*() const { return DynmiacTo<Instruction>(*it_)->parent(); }
+  reference operator*() const { return To<Instruction>(*it_)->parent(); }
   pointer operator->() const { return &operator*(); }
 
   // pre-increment

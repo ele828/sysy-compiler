@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <span>
 
-#include "core/global_context.h"
 #include "ir/constant.h"
 
 namespace sysy {

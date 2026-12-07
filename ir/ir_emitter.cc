@@ -1,7 +1,5 @@
 #include "ir/ir_emitter.h"
 
-#include <regex>
-
 #include "ast/ast.h"
 #include "base/logging.h"
 #include "base/type_casts.h"
@@ -365,7 +363,7 @@ Instruction* IREmitter::EmitLogicalAndExpr(Expression* lhs, Expression* rhs) {
   PHINode* phi = PHINode::Create(Type::GetInt1Type(ctx_), 2);
   for (pred_iterator pi = pred_begin(cont_block); pi != pred_end(cont_block);
        ++pi) {
-    phi->AddIncoming(ConstantInt::GetBool(ctx_, false), &*pi);
+    phi->AddIncoming(ConstantInt::GetBool(ctx_, false), *pi);
   }
 
   EmitBlock(rhs_block);
