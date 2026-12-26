@@ -57,11 +57,11 @@ void Type::Dump() const {
       Base::VisitIncompleteArrayType(type);
     }
 
-    void VisitFunctionType(const FunctionType* type) {}
+    void VisitFunctionType(const FunctionType* type) { Write("FunctionType"); }
 
-    void VisitPointerType(const PointerType* type) {}
+    void VisitPointerType(const PointerType* type) { Write("PointerType"); }
 
-    void VisitLabelType(const LabelType* type) {}
+    void VisitLabelType(const LabelType* type) { Write("LabelType"); }
   };
 
   TypeDumper dumper;

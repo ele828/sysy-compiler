@@ -437,6 +437,7 @@ void IREmitter::EmitBranchOnBoolExpr(Expression* cond, BasicBlock* true_block,
   if (auto* uop = DynamicTo<UnaryOperation>(cond)) {
     // TDOO:
     (void)uop;
+    NOTREACHED();
     return;
   }
 

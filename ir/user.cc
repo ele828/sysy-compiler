@@ -10,7 +10,7 @@ User::User(ValueID id, Type* type, AllocInfo info)
 }
 
 User::User(ValueID id, Type* type, HungOffAllocInfo info)
-  : Value(id, type), has_hung_off_uses_(true) {
+    : Value(id, type), has_hung_off_uses_(true) {
   set_num_user_operands(0);
 }
 
@@ -62,7 +62,6 @@ void User::operator delete(void* object) {
     }
     ::operator delete(use_start);
   }
-
 }
 
 void User::AllocHungOffUses(size_t n, bool is_phi) {
@@ -94,7 +93,7 @@ void User::GrowHungOffUsers(size_t n, bool is_phi) {
   if (is_phi) {
     auto* old_ptr = reinterpret_cast<char*>(old_ops + old_num_uses);
     auto* new_ptr = reinterpret_cast<char*>(new_ops + n);
-    std::copy_n(old_ptr, old_num_uses, new_ptr);
+    std::copy(old_ptr, old_ptr + old_num_uses * sizeof(BasicBlock*), new_ptr);
   }
 
   Use* use_start = old_ops;
@@ -102,6 +101,7 @@ void User::GrowHungOffUsers(size_t n, bool is_phi) {
   for (Use* use = use_start; use != use_end; ++use) {
     use->~Use();
   }
+  ::operator delete(use_start);
 }
 
 }  // namespace sysy

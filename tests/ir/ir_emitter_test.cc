@@ -729,7 +729,6 @@ TEST(IREmitter, EmitLogicalOrExpr) {
     }
   )";
   std::string output = EmitIR(source);
-  std::println("output:\n{}", output);
   const char* expected = R"(
     define dso_local i32 @main() {
     entry:
