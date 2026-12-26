@@ -1,7 +1,5 @@
 #pragma once
 
-#include <pthread.h>
-
 #include "base/linked_list.h"
 #include "base/pass_key.h"
 #include "base/type_casts.h"

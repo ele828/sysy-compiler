@@ -12,6 +12,8 @@
 #include "parse/parser.h"
 #include "sema/sema.h"
 
+#define PRINT_DIAG 0
+
 namespace sysy::test {
 
 namespace fs = std::filesystem;
@@ -44,11 +46,13 @@ inline std::vector<Fixture> DiscoverFixtures(std::filesystem::path path) {
 }
 
 inline void PrintParseErrors(AstContext& context, const Parser& parser) {
+#if PRINT_DIAG
   for (auto& error : parser.errors()) {
     std::println(stderr, "{} at line: {} column: {}", error.error_message,
                  error.location.line - context.prelude_lines(),
                  error.location.column);
   }
+#endif
 }
 
 inline void CheckParserStates(AstContext& context, const Parser& parser) {
@@ -58,11 +62,13 @@ inline void CheckParserStates(AstContext& context, const Parser& parser) {
 }
 
 inline void PrintSemanticErrors(AstContext& context, const Sema& analyzer) {
+#if PRINT_DIAG
   for (auto& diag : analyzer.diagnostics()) {
     std::println("Semantic Error: {} (at line {}, column {})", diag.message,
                  diag.location.line - context.prelude_lines(),
                  diag.location.column);
   }
+#endif
 }
 
 inline std::string dedent(std::string_view input) {
