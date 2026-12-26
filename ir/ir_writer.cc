@@ -56,6 +56,8 @@ class TypeWriter : public TypeVisitor<TypeWriter> {
 
   void VisitPointerType(const PointerType* type) { NOTREACHED(); }
 
+  void VisitLabelType(const LabelType* type) { os_ << "label"; }
+
  private:
   std::ostream& os_;
 };
@@ -165,7 +167,11 @@ void IRWriter::WriteDefinedName(const Value& value) {
 
 void IRWriter::WriteConstant(Constant* constant) {
   if (auto* constant_int = DynamicTo<ConstantInt>(constant)) {
-    os_ << constant_int->value();
+    if (Type::IsInt1(constant_int->type())) {
+      os_ << (constant_int->value() ? "true" : "false");
+    } else {
+      os_ << constant_int->value();
+    }
   } else if (auto* constant_fp = DynamicTo<ConstantFP>(constant)) {
     os_ << std::scientific << constant_fp->value();
   } else if (auto* constant_array = DynamicTo<ConstantArray>(constant)) {
@@ -212,15 +218,19 @@ void IRWriter::WriteFunctionBody(Function& function) {
   os_ << "{";
   os_ << "\n";
   auto& basic_blocks = function.basic_blocks();
-  if (!basic_blocks.empty()) {
-    auto entry = function.basic_blocks().begin();
-    WriteBasicBlock(*entry);
+
+  for (auto& basic_block : basic_blocks) {
+    if (&basic_block != basic_blocks.begin()->value()) {
+      os_ << "\n";
+    }
+    WriteBasicBlock(basic_block);
   }
+
   os_ << "}";
 }
 
 void IRWriter::WriteBasicBlock(BasicBlock& bb) {
-  os_ << "." << bb.name() << ":\n";
+  os_ << bb.name() << ":\n";
   for (auto& inst : bb.inst_list()) {
     WriteInstruction(inst);
   }
@@ -272,7 +282,14 @@ void IRWriter::WriteInstruction(Instruction& inst) {
     case Instruction::kReturn:
       WriteReturnInst(To<ReturnInst>(inst));
       break;
+    case Instruction::kBranch:
+      WriteBranchInst(To<BranchInst>(inst));
+      break;
+    case Instruction::kPHI:
+      WritePHINode(To<PHINode>(inst));
+      break;
     default:
+      NOTREACHED();
       break;
   }
 
@@ -311,8 +328,9 @@ void IRWriter::WriteAllocaInst(AllocaInst& ret_inst) {
 
 void IRWriter::WriteLoadInst(LoadInst& load_inst) {
   WriteDefinedName(load_inst);
-
-  os_ << " = load ";
+  os_ << " = ";
+  os_ << "load";
+  os_ << " ";
   WriteType(load_inst.type());
   os_ << ", ptr ";
   WriteName(*load_inst.pointer());
@@ -470,6 +488,42 @@ void IRWriter::WriteReturnInst(ReturnInst& ret_inst) {
     WriteOperand(retval, true);
   } else {
     os_ << "void";
+  }
+}
+
+void IRWriter::WriteBranchInst(BranchInst& br_inst) {
+  os_ << "br";
+  os_ << " ";
+  if (br_inst.is_unconditional()) {
+    WriteOperand(br_inst.successor(0), true);
+    return;
+  }
+
+  WriteOperand(br_inst.condition(), true);
+  os_ << ", ";
+  WriteOperand(br_inst.successor(0), true);
+  os_ << ", ";
+  WriteOperand(br_inst.successor(1), true);
+}
+
+void IRWriter::WritePHINode(PHINode& phi) {
+  WriteDefinedName(phi);
+  os_ << " = ";
+  os_ << "phi";
+  os_ << ' ';
+  WriteType(phi.type());
+  os_ << ' ';
+
+  for (size_t i = 0; i < phi.num_of_incoming_values(); ++i) {
+    if (i) {
+      os_ << ", ";
+    }
+
+    os_ << "[ ";
+    WriteOperand(phi.get_incoming_value(i), false);
+    os_ << ", ";
+    WriteOperand(phi.get_incoming_block(i), false);
+    os_ << " ]";
   }
 }
 

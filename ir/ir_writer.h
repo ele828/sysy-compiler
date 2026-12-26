@@ -69,6 +69,10 @@ class IRWriter final {
 
   void WriteReturnInst(ReturnInst& ret_inst);
 
+  void WriteBranchInst(BranchInst& br_inst);
+
+  void WritePHINode(PHINode& phi);
+
   class ValueNameSlot {
    public:
     int Add(const Value* value) {

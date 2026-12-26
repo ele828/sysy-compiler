@@ -84,6 +84,8 @@ void IREmitter::VisitFunctionDeclaration(FunctionDeclaration* fun_decl) {
 
   function_ = function;
   entry_ = BasicBlock::Create(ctx_, "entry", *function);
+  function_->basic_blocks().Append(entry_);
+
   builder_.SetInsertPoint(entry_);
   alloca_insert_point_ = entry_->inst_list().end();
 
@@ -237,11 +239,11 @@ Instruction* IREmitter::EmitBinaryOperation(BinaryOperation* bin_op) {
   }
 
   if (bin_op->op() == BinaryOperator::kLAnd) {
-    return EmitLogicalAndExpr(bin_op->lhs(), bin_op->rhs());
+    return EmitLogicalAndExpr(bin_op->type(), bin_op->lhs(), bin_op->rhs());
   }
 
   if (bin_op->op() == BinaryOperator::kLOr) {
-    return EmitLogicalOrExpr(bin_op->lhs(), bin_op->rhs());
+    return EmitLogicalOrExpr(bin_op->type(), bin_op->lhs(), bin_op->rhs());
   }
 
   Instruction* result{};
@@ -353,7 +355,8 @@ Instruction* IREmitter::EmitBinaryOperation(BinaryOperation* bin_op) {
   return result;
 }
 
-Instruction* IREmitter::EmitLogicalAndExpr(Expression* lhs, Expression* rhs) {
+Instruction* IREmitter::EmitLogicalAndExpr(Type* result_type, Expression* lhs,
+                                           Expression* rhs) {
   BasicBlock* cont_block = BasicBlock::Create(ctx_, "land.end", *function_);
   BasicBlock* rhs_block = BasicBlock::Create(ctx_, "land.rhs", *function_);
 
@@ -361,6 +364,8 @@ Instruction* IREmitter::EmitLogicalAndExpr(Expression* lhs, Expression* rhs) {
   EmitBranchOnBoolExpr(lhs, rhs_block, cont_block);
 
   PHINode* phi = PHINode::Create(Type::GetInt1Type(ctx_), 2);
+  phi->InsertInto(cont_block);
+
   for (pred_iterator pi = pred_begin(cont_block); pi != pred_end(cont_block);
        ++pi) {
     phi->AddIncoming(ConstantInt::GetBool(ctx_, false), *pi);
@@ -376,10 +381,11 @@ Instruction* IREmitter::EmitLogicalAndExpr(Expression* lhs, Expression* rhs) {
   EmitBlock(cont_block);
   phi->AddIncoming(rhs_cond, rhs_block);
 
-  return builder_.CreateZExtInst(phi, Type::GetInt1Type(ctx_), "land.ext");
+  return builder_.CreateZExtInst(phi, result_type, "land.ext");
 }
 
-Instruction* IREmitter::EmitLogicalOrExpr(Expression* lhs, Expression* rhs) {
+Instruction* IREmitter::EmitLogicalOrExpr(Type* result_type, Expression* lhs,
+                                          Expression* rhs) {
   BasicBlock* cont_block = BasicBlock::Create(ctx_, "lor.end", *function_);
   BasicBlock* rhs_block = BasicBlock::Create(ctx_, "lor.rhs", *function_);
 
@@ -387,6 +393,8 @@ Instruction* IREmitter::EmitLogicalOrExpr(Expression* lhs, Expression* rhs) {
   EmitBranchOnBoolExpr(lhs, cont_block, rhs_block);
 
   PHINode* phi = PHINode::Create(Type::GetInt1Type(ctx_), 2);
+  phi->InsertInto(cont_block);
+
   for (pred_iterator pi = pred_begin(cont_block); pi != pred_end(cont_block);
        ++pi) {
     phi->AddIncoming(ConstantInt::GetBool(ctx_, true), *pi);
@@ -402,7 +410,7 @@ Instruction* IREmitter::EmitLogicalOrExpr(Expression* lhs, Expression* rhs) {
   EmitBlock(cont_block);
   phi->AddIncoming(rhs_cond, rhs_block);
 
-  return builder_.CreateZExtInst(phi, Type::GetInt1Type(ctx_), "lor.ext");
+  return builder_.CreateZExtInst(phi, result_type, "lor.ext");
 }
 
 void IREmitter::EmitBranchOnBoolExpr(Expression* cond, BasicBlock* true_block,
@@ -437,11 +445,16 @@ void IREmitter::EmitBranchOnBoolExpr(Expression* cond, BasicBlock* true_block,
   builder_.CreateCondBr(cond_value, true_block, false_block);
 }
 
-void IREmitter::EmitBlock(BasicBlock* basic_block) {
+void IREmitter::EmitBlock(BasicBlock* basic_block, bool is_finished) {
   BasicBlock* current_basic_block = builder_.insert_block();
 
   // Fall out of the current block if necessary.
   EmitBranch(basic_block);
+
+  if (is_finished && basic_block->use_empty()) {
+    delete basic_block;
+    return;
+  }
 
   // Place the block after the current block.
   basic_block->InsertAfter(current_basic_block);

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <pthread.h>
+
 #include "base/linked_list.h"
 #include "base/pass_key.h"
 #include "base/type_casts.h"
@@ -367,6 +369,16 @@ class BranchInst : public Instruction {
     return new (info) BranchInst(if_true, if_false, condition, info);
   }
 
+  bool is_conditional() const { return num_of_operands() == 3; }
+
+  bool is_unconditional() const { return num_of_operands() == 1; }
+
+  Value* condition() const { return op<-3>(); }
+
+  BasicBlock* successor(uint32_t i) {
+    return DynamicTo<BasicBlock>((&op<-1>() - i)->get());
+  }
+
   static bool classof(const Instruction& i) {
     return i.op_code() == Operation::kBranch;
   }
@@ -419,6 +431,8 @@ class PHINode : public Instruction {
     DCHECK(index < num_of_operands());
     const_cast<BasicBlock**>(block_begin())[index] = basic_block;
   }
+
+  size_t num_of_incoming_values() const { return num_of_operands(); }
 
   BasicBlock* const* block_begin() const {
     return reinterpret_cast<BasicBlock* const*>(operands() + reserved_space_);

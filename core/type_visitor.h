@@ -24,6 +24,8 @@ class TypeVisitor {
         return derived()->VisitFunctionType(To<FunctionType>(type));
       case Type::TypeClass::kPointer:
         return derived()->VisitPointerType(To<PointerType>(type));
+      case Type::TypeClass::kLabel:
+        return derived()->VisitLabelType(To<LabelType>(type));
     }
   }
 
@@ -49,6 +51,8 @@ class TypeVisitor {
   }
 
   void VisitPointerType(const PointerType* type) {}
+
+  void VisitLabelType(const LabelType* type) {}
 
  private:
   Derived* derived() { return static_cast<Derived*>(this); }

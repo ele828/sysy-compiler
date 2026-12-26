@@ -22,6 +22,7 @@ class Type : public ZoneObject {
     kIncompleteArray,
     kFunction,
     kPointer,
+    kLabel,
   };
 
   TypeClass type_class() const { return type_class_; }
@@ -205,6 +206,20 @@ class PointerType : public Type {
 
  private:
   explicit PointerType(GlobalContext& ctx) : Type(ctx, TypeClass::kPointer) {}
+
+  friend Zone;
+};
+
+class LabelType : public Type {
+ public:
+  static LabelType* Get(GlobalContext& ctx);
+
+  static bool classof(const Type& t) {
+    return t.type_class() == TypeClass::kLabel;
+  }
+
+ private:
+  explicit LabelType(GlobalContext& ctx) : Type(ctx, TypeClass::kLabel) {}
 
   friend Zone;
 };

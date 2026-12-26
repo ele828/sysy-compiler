@@ -9,8 +9,8 @@ Use::~Use() { RemoveFromList(); }
 void Use::set(Value* value) {
   RemoveFromList();
   value_ = value;
-  if (value_) {
-    value->AddUse(this);
+  if (value) {
+    value->AddUse(*this);
   }
 }
 

@@ -39,9 +39,9 @@ class Value {
 
   void DeleteValue();
 
-  void AddUse(Use* use) {
+  void AddUse(Use& use) {
     if (has_use_list()) {
-      use->AddToList(&use_list_);
+      use.AddToList(&use_list_);
     }
   }
 

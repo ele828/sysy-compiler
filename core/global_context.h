@@ -156,14 +156,15 @@ class GlobalContext final {
   BuiltinType* int1_type_;
   BuiltinType* float_type_;
   PointerType* pointer_type_;
+  LabelType* label_type_;
   FunctionTypeSet function_types_;
   ArrayTypeMap array_types_;
 
   std::unordered_map<int, unique_value<ConstantInt>> int_constants_;
   std::unordered_map<float, unique_value<ConstantFP>> fp_constants_;
   ConstantArraySet array_constants_;
-  ConstantInt* true_value_;
-  ConstantInt* false_value_;
+  unique_value<ConstantInt> true_value_;
+  unique_value<ConstantInt> false_value_;
 
   std::unordered_map<const Value*, ValueName*> value_names_;
 
@@ -171,6 +172,7 @@ class GlobalContext final {
   friend class Type;
   friend class FunctionType;
   friend class PointerType;
+  friend class LabelType;
   friend class ConstantArrayType;
   friend class IncompleteArrayType;
   friend class ConstantInt;

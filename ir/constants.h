@@ -43,6 +43,9 @@ class ConstantInt : public ConstantData {
       : ConstantData(ValueID::kConstantInt, Type::GetIntType(ctx)),
         value_(value) {}
 
+  ConstantInt(GlobalContext& ctx, Type* type, int value)
+      : ConstantData(ValueID::kConstantInt, type), value_(value) {}
+
   int value_;
 };
 

@@ -1,5 +1,6 @@
 #include "ir/basic_block.h"
 
+#include "core/type.h"
 #include "ir/function.h"
 #include "ir/instruction.h"
 
@@ -8,9 +9,8 @@ namespace sysy {
 // We use void type as basic block type here.
 BasicBlock::BasicBlock(GlobalContext& ctx, std::string_view name,
                        Function& parent)
-    : Value(ValueID::kBasicBlock, Type::GetVoidType(ctx)), parent_(parent) {
+    : Value(ValueID::kBasicBlock, LabelType::Get(ctx)), parent_(parent) {
   SetName(name);
-  parent_.basic_blocks().Append(this);
 }
 
 BasicBlock::~BasicBlock() {

@@ -56,6 +56,12 @@ void Type::Dump() const {
       Write(str);
       Base::VisitIncompleteArrayType(type);
     }
+
+    void VisitFunctionType(const FunctionType* type) {}
+
+    void VisitPointerType(const PointerType* type) {}
+
+    void VisitLabelType(const LabelType* type) {}
   };
 
   TypeDumper dumper;
@@ -148,5 +154,8 @@ FunctionType* FunctionType::Get(Type* result) {
 
 // static
 PointerType* PointerType::Get(GlobalContext& ctx) { return ctx.pointer_type_; }
+
+// static
+LabelType* LabelType::Get(GlobalContext& ctx) { return ctx.label_type_; }
 
 }  // namespace sysy

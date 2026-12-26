@@ -7,7 +7,8 @@ GlobalContext::GlobalContext()
       int_type_(zone()->New<BuiltinType>(*this, BuiltinType::Kind::kInt)),
       int1_type_(zone()->New<BuiltinType>(*this, BuiltinType::Kind::kInt1)),
       float_type_(zone()->New<BuiltinType>(*this, BuiltinType::Kind::kFloat)),
-      pointer_type_(zone()->New<PointerType>(*this)) {}
+      pointer_type_(zone()->New<PointerType>(*this)),
+      label_type_(zone()->New<LabelType>(*this)) {}
 
 GlobalContext::~GlobalContext() = default;
 

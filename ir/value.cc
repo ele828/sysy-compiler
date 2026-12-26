@@ -14,7 +14,8 @@
 
 namespace sysy {
 
-Value::Value(ValueID id, Type* type) : id_(id), type_(type) {}
+Value::Value(ValueID id, Type* type)
+    : id_(id), num_user_operands_(0), type_(type) {}
 
 Value::~Value() {
   if (has_name()) {

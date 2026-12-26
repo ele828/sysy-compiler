@@ -46,11 +46,13 @@ class IREmitter final : public AstRecursiveVisitor<IREmitter> {
 
   Instruction* EmitBinaryOperation(BinaryOperation* bin_op);
 
-  Instruction* EmitLogicalAndExpr(Expression* lhs, Expression* rhs);
+  Instruction* EmitLogicalAndExpr(Type* result_type, Expression* lhs,
+                                  Expression* rhs);
 
-  Instruction* EmitLogicalOrExpr(Expression* lhs, Expression* rhs);
+  Instruction* EmitLogicalOrExpr(Type* result_type, Expression* lhs,
+                                 Expression* rhs);
 
-  void EmitBlock(BasicBlock* basic_block);
+  void EmitBlock(BasicBlock* basic_block, bool is_finished = false);
 
   void EmitBranch(BasicBlock* target);
 

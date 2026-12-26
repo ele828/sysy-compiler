@@ -25,16 +25,18 @@ ConstantInt* ConstantInt::GetBool(GlobalContext& ctx, bool value) {
   if (value) {
     auto& true_value = ctx.true_value_;
     if (!true_value) {
-      true_value = ConstantInt::Get(ctx, 0);
+      true_value =
+          unique_value<ConstantInt>(new ConstantInt(ctx, ctx.int1_type_, 1));
     }
-    return true_value;
+    return true_value.get();
   }
 
   auto& false_value = ctx.false_value_;
   if (!false_value) {
-    false_value = ConstantInt::Get(ctx, 1);
+    false_value =
+        unique_value<ConstantInt>(new ConstantInt(ctx, ctx.int1_type_, 0));
   }
-  return false_value;
+  return false_value.get();
 }
 
 // static

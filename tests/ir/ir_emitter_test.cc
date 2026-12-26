@@ -70,7 +70,7 @@ TEST(IREmitter, EmitBasic) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       store i32 2, ptr %a, align 4
@@ -97,12 +97,12 @@ TEST(IREmitter, EmitFunctionDecl) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       ret i32 0
     }
 
     define dso_local void @foo(i32 %a, i32 %b) {
-    .entry:
+    entry:
     }
   )";
 
@@ -123,7 +123,7 @@ TEST(IREmitter, EmitGlobalConstDecl) {
     @b = dso_local global float 2.000000e+00, align 4
 
     define dso_local i32 @main() {
-    .entry:
+    entry:
       ret i32 0
     }
   )";
@@ -143,7 +143,7 @@ TEST(IREmitter, EmitGlobalInitList) {
     @a = dso_local global [3 x i32] [i32 1, i32 2, i32 3], align 4
 
     define dso_local i32 @main() {
-    .entry:
+    entry:
       ret i32 0
     }
   )";
@@ -163,7 +163,7 @@ TEST(IREmitter, EmitGlobalInitListMultiDims) {
     @a = dso_local global [3 x [2 x i32]] [[2 x i32] [i32 0, i32 1], [2 x i32] [i32 2, i32 3], [2 x i32] [i32 4, i32 5]], align 4
 
     define dso_local i32 @main() {
-    .entry:
+    entry:
       ret i32 0
     }
   )";
@@ -186,7 +186,7 @@ TEST(IREmitter, EmitGlobalInitListZeroInit) {
     @a = dso_local global [3 x [2 x i32]] [[2 x i32] zeroinitializer, [2 x i32] zeroinitializer, [2 x i32] zeroinitializer], align 4
 
     define dso_local i32 @main() {
-    .entry:
+    entry:
       ret i32 0
     }
   )";
@@ -206,7 +206,7 @@ TEST(IREmitter, EmitGlobalInitListFiller) {
     @a = dso_local global [3 x [2 x i32]] [[2 x i32] [i32 0, i32 0], [2 x i32] [i32 0, i32 0], [2 x i32] [i32 1, i32 2]], align 4
 
     define dso_local i32 @main() {
-    .entry:
+    entry:
       ret i32 0
     }
   )";
@@ -228,7 +228,7 @@ TEST(IREmitter, EmitGlobalVarDecl) {
     @b = dso_local global float 2.000000e+00, align 4
 
     define dso_local i32 @main() {
-    .entry:
+    entry:
       ret i32 0
     }
   )";
@@ -247,7 +247,7 @@ TEST(IREmitter, EmitLocalConstDecl) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca float, align 4
       store i32 10, ptr %a, align 4
@@ -270,7 +270,7 @@ TEST(IREmitter, EmitLocalVarDecl) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca float, align 4
       store i32 10, ptr %a, align 4
@@ -295,7 +295,7 @@ TEST(IREmitter, EmitDeclRef) {
     @a = dso_local global i32 10, align 4
 
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %b = alloca i32, align 4
       %0 = load i32, ptr @a, align 4
       store i32 %0, ptr %b, align 4
@@ -318,7 +318,7 @@ TEST(IREmitter, EmitBinAdd) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       %c = alloca i32, align 4
@@ -347,7 +347,7 @@ TEST(IREmitter, EmitBinSub) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       %c = alloca i32, align 4
@@ -376,7 +376,7 @@ TEST(IREmitter, EmitBinMul) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       %c = alloca i32, align 4
@@ -405,7 +405,7 @@ TEST(IREmitter, EmitBinDiv) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       %c = alloca i32, align 4
@@ -434,7 +434,7 @@ TEST(IREmitter, EmitBinRem) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       %c = alloca i32, align 4
@@ -463,7 +463,7 @@ TEST(IREmitter, EmitBinLt) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       %c = alloca i32, align 4
@@ -493,7 +493,7 @@ TEST(IREmitter, EmitBinGt) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       %c = alloca i32, align 4
@@ -523,7 +523,7 @@ TEST(IREmitter, EmitBinLe) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       %c = alloca i32, align 4
@@ -553,7 +553,7 @@ TEST(IREmitter, EmitBinGe) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       %c = alloca i32, align 4
@@ -583,7 +583,7 @@ TEST(IREmitter, EmitBinEq) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       %c = alloca i32, align 4
@@ -613,7 +613,7 @@ TEST(IREmitter, EmitBinNeq) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca i32, align 4
       %c = alloca i32, align 4
@@ -642,7 +642,7 @@ TEST(IREmitter, EmitImplicitCastFP2SI) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca float, align 4
       %b = alloca i32, align 4
       store float 0.000000e+00, ptr %a, align 4
@@ -667,7 +667,7 @@ TEST(IREmitter, EmitImplicitCastSI2FP) {
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
       %b = alloca float, align 4
       store i32 0, ptr %a, align 4
@@ -681,24 +681,76 @@ TEST(IREmitter, EmitImplicitCastSI2FP) {
   EXPECT_EQ(output, dedent(expected));
 }
 
-TEST(IREmitter, EmitLAnd) {
+TEST(IREmitter, EmitLogicalAndExpr) {
   const char* source = R"(
     int main() {
-      int a = 0;
-      float b = a;
+      int a = 1;
+      int b = 0;
+      int c = a && b;
       return 0;
     }
   )";
   std::string output = EmitIR(source);
   const char* expected = R"(
     define dso_local i32 @main() {
-    .entry:
+    entry:
       %a = alloca i32, align 4
-      %b = alloca float, align 4
-      store i32 0, ptr %a, align 4
+      %b = alloca i32, align 4
+      %c = alloca i32, align 4
+      store i32 1, ptr %a, align 4
+      store i32 0, ptr %b, align 4
       %0 = load i32, ptr %a, align 4
-      %conv = sitofp i32 %0 to float
-      store float %conv, ptr %b, align 4
+      %tobool = icmp ne i32 %0, 0
+      br i1 %tobool, label %land.rhs, label %land.end
+
+    land.rhs:
+      %1 = load i32, ptr %b, align 4
+      %tobool1 = icmp ne i32 %1, 0
+      br label %land.end
+
+    land.end:
+      %2 = phi i1 [ false, %entry ], [ %tobool1, %land.rhs ]
+      %land.ext = zext i1 %2 to i32
+      store i32 %land.ext, ptr %c, align 4
+      ret i32 0
+    }
+  )";
+
+  EXPECT_EQ(output, dedent(expected));
+}
+
+TEST(IREmitter, EmitLogicalOrExpr) {
+  const char* source = R"(
+    int main() {
+      int a = 1;
+      int b = 0;
+      int c = a || b;
+      return 0;
+    }
+  )";
+  std::string output = EmitIR(source);
+  std::println("output:\n{}", output);
+  const char* expected = R"(
+    define dso_local i32 @main() {
+    entry:
+      %a = alloca i32, align 4
+      %b = alloca i32, align 4
+      %c = alloca i32, align 4
+      store i32 1, ptr %a, align 4
+      store i32 0, ptr %b, align 4
+      %0 = load i32, ptr %a, align 4
+      %tobool = icmp ne i32 %0, 0
+      br i1 %tobool, label %lor.end, label %lor.rhs
+
+    lor.rhs:
+      %1 = load i32, ptr %b, align 4
+      %tobool1 = icmp ne i32 %1, 0
+      br label %lor.end
+
+    lor.end:
+      %2 = phi i1 [ true, %entry ], [ %tobool1, %lor.rhs ]
+      %lor.ext = zext i1 %2 to i32
+      store i32 %lor.ext, ptr %c, align 4
       ret i32 0
     }
   )";

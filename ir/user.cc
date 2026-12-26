@@ -68,7 +68,7 @@ void User::operator delete(void* object) {
 void User::AllocHungOffUses(size_t n, bool is_phi) {
   size_t size = n * sizeof(Use);
   if (is_phi) {
-    size += n  * sizeof(BasicBlock*);
+    size += n * sizeof(BasicBlock*);
   }
   Use* begin = static_cast<Use*>(::operator new(size));
   Use* end = begin + n;
