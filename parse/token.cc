@@ -84,8 +84,9 @@ std::expected<float, Token::ConversionError> Token::GetFloatValue() {
 
 namespace std {
 
-std::format_context::iterator formatter<TokenType>::format(
+std::format_context::iterator formatter<sysy::TokenType>::format(
     const sysy::TokenType& type, std::format_context& ctx) const {
+  using sysy::TokenType;
   std::string_view output = "";
   switch (type) {
     case TokenType::kIllegal:

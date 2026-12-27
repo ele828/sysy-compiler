@@ -339,7 +339,7 @@ class ReturnInst : public Instruction {
   }
 
   Value* return_value() const {
-    return num_of_operands() != 0 ? op<0>() : nullptr;
+    return num_of_operands() != 0 ? op<0>().get() : nullptr;
   }
 
   static bool classof(const Instruction& i) {

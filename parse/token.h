@@ -90,10 +90,8 @@ class Token {
 
 namespace std {
 
-using namespace sysy;
-
 template <>
-struct std::formatter<Token> {
+struct formatter<sysy::Token> {
   constexpr auto parse(std::format_parse_context& ctx) { return ctx.begin(); }
 
   auto format(const sysy::Token& token, std::format_context& ctx) const {
@@ -103,7 +101,7 @@ struct std::formatter<Token> {
 };
 
 template <>
-struct std::formatter<TokenType> {
+struct formatter<sysy::TokenType> {
   constexpr std::format_parse_context::iterator parse(
       std::format_parse_context& ctx) {
     return ctx.begin();

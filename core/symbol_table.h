@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -57,7 +58,7 @@ class SymbolTable final {
   }
 
   ValueName* CreateValueName(std::string_view name, Value* value) {
-    if (value_map_.find(name) == value_map_.end()) {
+    if (!value_map_.contains(name)) {
       auto value_name = std::make_unique<std::string>(std::move(name));
       auto [it, inserted] = value_map_.emplace(std::move(value_name), value);
       DCHECK(inserted);
