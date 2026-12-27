@@ -40,6 +40,11 @@ Function::~Function() {
   }
 }
 
+void Function::AppendBasicBlock(base::PassKey<BasicBlock>,
+                                BasicBlock* basic_block) {
+  basic_blocks_.Append(basic_block);
+}
+
 void Function::RemoveFromParent() { RemoveFromList(); }
 
 void Function::EraseFromParent() {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "base/iterator_range.h"
 #include "base/linked_list.h"
 #include "core/global_context.h"
 #include "ir/instruction.h"
@@ -8,7 +9,6 @@
 namespace sysy {
 
 class Function;
-class Instruction;
 
 class BasicBlock : public Value, public base::LinkNode<BasicBlock> {
  public:
@@ -16,16 +16,16 @@ class BasicBlock : public Value, public base::LinkNode<BasicBlock> {
 
   ~BasicBlock();
 
-  static BasicBlock* Create(GlobalContext& ctx, std::string name,
-                            Function& parent) {
-    return new BasicBlock(ctx, name, parent);
+  static BasicBlock* Create(GlobalContext& ctx, std::string name) {
+    return new BasicBlock(ctx, name);
   }
 
-  Function& parent() { return parent_; }
-  const Function& parent() const { return parent_; }
+  Function* parent() { return parent_; }
+  const Function* parent() const { return parent_; }
 
-  InstListType& inst_list() { return inst_list_; }
-  const InstListType& inst_list() const { return inst_list_; }
+  auto inst_list() {
+    return base::make_range(inst_list_.begin(), inst_list_.end());
+  }
 
   const Instruction* terminator() const {
     if (inst_list_.empty() || !inst_list_.tail()->value()->is_terminator()) {
@@ -34,12 +34,27 @@ class BasicBlock : public Value, public base::LinkNode<BasicBlock> {
     return inst_list_.tail()->value();
   }
 
+  void InsertInto(Function* function, BasicBlock* insert_before = nullptr);
+
+  void InsertAfter(BasicBlock* insert_after);
+
+  void RemoveFromParent();
+
+  void AppendInstruction(base::PassKey<Instruction>, Instruction* instruction);
+
   static bool classof(const Value& v) { return v.id() == ValueID::kBasicBlock; }
 
  private:
-  BasicBlock(GlobalContext& ctx, std::string_view name, Function& parent);
+  BasicBlock(GlobalContext& ctx, std::string_view name);
 
-  Function& parent_;
+  // Hide methods from LinkNode and only allow BasicBlock's version.
+  using base::LinkNode<BasicBlock>::InsertAfter;
+  using base::LinkNode<BasicBlock>::InsertBefore;
+  using base::LinkNode<BasicBlock>::RemoveFromList;
+
+  void SetParent(Function* parent);
+
+  Function* parent_{};
   InstListType inst_list_;
 };
 

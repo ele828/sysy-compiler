@@ -719,6 +719,106 @@ TEST(IREmitter, EmitLogicalAndExpr) {
   EXPECT_EQ(output, dedent(expected));
 }
 
+TEST(IREmitter, EmitLogicalAndExprNested) {
+  const char* source = R"(
+    int main() {
+      int a = 1;
+      int b = 1;
+      int c = 0;
+      int d = a && b && c;
+      return 0;
+    }
+  )";
+  std::string output = EmitIR(source);
+  const char* expected = R"(
+    define dso_local i32 @main() {
+    entry:
+      %a = alloca i32, align 4
+      %b = alloca i32, align 4
+      %c = alloca i32, align 4
+      %d = alloca i32, align 4
+      store i32 1, ptr %a, align 4
+      store i32 1, ptr %b, align 4
+      store i32 0, ptr %c, align 4
+      %0 = load i32, ptr %a, align 4
+      %tobool = icmp ne i32 %0, 0
+      br i1 %tobool, label %land.lhs.true, label %land.end
+
+    land.lhs.true:
+      %1 = load i32, ptr %b, align 4
+      %tobool1 = icmp ne i32 %1, 0
+      br i1 %tobool1, label %land.rhs, label %land.end
+
+    land.rhs:
+      %2 = load i32, ptr %c, align 4
+      %tobool2 = icmp ne i32 %2, 0
+      br label %land.end
+
+    land.end:
+      %3 = phi i1 [ false, %land.lhs.true ], [ false, %entry ], [ %tobool2, %land.rhs ]
+      %land.ext = zext i1 %3 to i32
+      store i32 %land.ext, ptr %d, align 4
+      ret i32 0
+    }
+  )";
+
+  EXPECT_EQ(output, dedent(expected));
+}
+
+TEST(IREmitter, EmitLogicalAndExprDeepNested) {
+  const char* source = R"(
+    int main() {
+      int a = 1;
+      int b = 1;
+      int c = 1;
+      int d = 1;
+      int e = a && b && c && d;
+      return 0;
+    }
+  )";
+  std::string output = EmitIR(source);
+  const char* expected = R"(
+    define dso_local i32 @main() {
+    entry:
+      %a = alloca i32, align 4
+      %b = alloca i32, align 4
+      %c = alloca i32, align 4
+      %d = alloca i32, align 4
+      %e = alloca i32, align 4
+      store i32 1, ptr %a, align 4
+      store i32 1, ptr %b, align 4
+      store i32 1, ptr %c, align 4
+      store i32 1, ptr %d, align 4
+      %0 = load i32, ptr %a, align 4
+      %tobool = icmp ne i32 %0, 0
+      br i1 %tobool, label %land.lhs.true, label %land.end
+
+    land.lhs.true:
+      %1 = load i32, ptr %b, align 4
+      %tobool1 = icmp ne i32 %1, 0
+      br i1 %tobool1, label %land.lhs.true2, label %land.end
+
+    land.lhs.true2:
+      %2 = load i32, ptr %c, align 4
+      %tobool3 = icmp ne i32 %2, 0
+      br i1 %tobool3, label %land.rhs, label %land.end
+
+    land.rhs:
+      %3 = load i32, ptr %d, align 4
+      %tobool4 = icmp ne i32 %3, 0
+      br label %land.end
+
+    land.end:
+      %4 = phi i1 [ false, %land.lhs.true2 ], [ false, %land.lhs.true ], [ false, %entry ], [ %tobool4, %land.rhs ]
+      %land.ext = zext i1 %4 to i32
+      store i32 %land.ext, ptr %e, align 4
+      ret i32 0
+    }
+  )";
+
+  EXPECT_EQ(output, dedent(expected));
+}
+
 TEST(IREmitter, EmitLogicalOrExpr) {
   const char* source = R"(
     int main() {
@@ -750,6 +850,106 @@ TEST(IREmitter, EmitLogicalOrExpr) {
       %2 = phi i1 [ true, %entry ], [ %tobool1, %lor.rhs ]
       %lor.ext = zext i1 %2 to i32
       store i32 %lor.ext, ptr %c, align 4
+      ret i32 0
+    }
+  )";
+
+  EXPECT_EQ(output, dedent(expected));
+}
+
+TEST(IREmitter, EmitLogicalOrExprNested) {
+  const char* source = R"(
+    int main() {
+      int a = 0;
+      int b = 0;
+      int c = 1;
+      int d = a || b || c;
+      return 0;
+    }
+  )";
+  std::string output = EmitIR(source);
+  const char* expected = R"(
+    define dso_local i32 @main() {
+    entry:
+      %a = alloca i32, align 4
+      %b = alloca i32, align 4
+      %c = alloca i32, align 4
+      %d = alloca i32, align 4
+      store i32 0, ptr %a, align 4
+      store i32 0, ptr %b, align 4
+      store i32 1, ptr %c, align 4
+      %0 = load i32, ptr %a, align 4
+      %tobool = icmp ne i32 %0, 0
+      br i1 %tobool, label %lor.end, label %lor.lhs.false
+
+    lor.lhs.false:
+      %1 = load i32, ptr %b, align 4
+      %tobool1 = icmp ne i32 %1, 0
+      br i1 %tobool1, label %lor.end, label %lor.rhs
+
+    lor.rhs:
+      %2 = load i32, ptr %c, align 4
+      %tobool2 = icmp ne i32 %2, 0
+      br label %lor.end
+
+    lor.end:
+      %3 = phi i1 [ true, %lor.lhs.false ], [ true, %entry ], [ %tobool2, %lor.rhs ]
+      %lor.ext = zext i1 %3 to i32
+      store i32 %lor.ext, ptr %d, align 4
+      ret i32 0
+    }
+  )";
+
+  EXPECT_EQ(output, dedent(expected));
+}
+
+TEST(IREmitter, EmitLogicalOrExprDeepNested) {
+  const char* source = R"(
+    int main() {
+      int a = 0;
+      int b = 0;
+      int c = 1;
+      int d = 1;
+      int e = a || b || c || d;
+      return 0;
+    }
+  )";
+  std::string output = EmitIR(source);
+  const char* expected = R"(
+    define dso_local i32 @main() {
+    entry:
+      %a = alloca i32, align 4
+      %b = alloca i32, align 4
+      %c = alloca i32, align 4
+      %d = alloca i32, align 4
+      %e = alloca i32, align 4
+      store i32 0, ptr %a, align 4
+      store i32 0, ptr %b, align 4
+      store i32 1, ptr %c, align 4
+      store i32 1, ptr %d, align 4
+      %0 = load i32, ptr %a, align 4
+      %tobool = icmp ne i32 %0, 0
+      br i1 %tobool, label %lor.end, label %lor.lhs.false
+
+    lor.lhs.false:
+      %1 = load i32, ptr %b, align 4
+      %tobool1 = icmp ne i32 %1, 0
+      br i1 %tobool1, label %lor.end, label %lor.lhs.false2
+
+    lor.lhs.false2:
+      %2 = load i32, ptr %c, align 4
+      %tobool3 = icmp ne i32 %2, 0
+      br i1 %tobool3, label %lor.end, label %lor.rhs
+
+    lor.rhs:
+      %3 = load i32, ptr %d, align 4
+      %tobool4 = icmp ne i32 %3, 0
+      br label %lor.end
+
+    lor.end:
+      %4 = phi i1 [ true, %lor.lhs.false2 ], [ true, %lor.lhs.false ], [ true, %entry ], [ %tobool4, %lor.rhs ]
+      %lor.ext = zext i1 %4 to i32
+      store i32 %lor.ext, ptr %e, align 4
       ret i32 0
     }
   )";

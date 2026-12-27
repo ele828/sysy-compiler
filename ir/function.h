@@ -1,6 +1,8 @@
 #pragma once
 
+#include "base/iterator_range.h"
 #include "base/linked_list.h"
+#include "base/pass_key.h"
 #include "ir/argument.h"
 #include "ir/basic_block.h"
 #include "ir/constant.h"
@@ -25,14 +27,17 @@ class Function : public Constant, public base::LinkNode<Function> {
   Module& parent() { return parent_; }
   const Module& parent() const { return parent_; }
 
-  BasicBlockListType& basic_blocks() { return basic_blocks_; }
-  const BasicBlockListType& basic_blocks() const { return basic_blocks_; }
+  auto basic_blocks() {
+    return base::make_range(basic_blocks_.begin(), basic_blocks_.end());
+  }
 
   Argument* argument(size_t i) { return arguments_ + i; }
 
   size_t arg_size() const { return arg_size_; }
 
   FunctionType* GetFunctionType() const { return To<FunctionType>(type()); }
+
+  void AppendBasicBlock(base::PassKey<BasicBlock>, BasicBlock* basic_block);
 
   void RemoveFromParent();
 

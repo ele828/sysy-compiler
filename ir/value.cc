@@ -70,16 +70,23 @@ void Value::SetName(std::string_view name) {
     return;
   }
 
+  if (has_name()) {
+    if (Value::name() == name) {
+      return;
+    }
+
+    DestroyName();
+  }
+
+  auto* value_name = context().CreateValueName(this, name);
+  has_name_ = true;
+
   auto* symbol_table = GetSymbolTable();
   if (!symbol_table) {
     return;
   }
-  if (has_name()) {
-    DestroyName();
-  }
-  auto* value_name = symbol_table->CreateValueName(name, this);
-  context().AddValueName(this, value_name);
-  has_name_ = true;
+
+  symbol_table->Register(this, *value_name);
 }
 
 std::string_view Value::name() const {
@@ -89,9 +96,12 @@ std::string_view Value::name() const {
 
 void Value::DestroyName() {
   if (!has_name()) return;
-  auto* symbol_table = GetSymbolTable();
-  auto* name = context().RemoveValueName(this);
-  symbol_table->Erase(*name);
+
+  if (auto* symbol_table = GetSymbolTable()) {
+    symbol_table->Erase(name());
+  }
+
+  context().RemoveValueName(this);
   has_name_ = false;
 }
 
@@ -103,10 +113,16 @@ SymbolTable* Value::GetSymbolTable() {
   } else if (auto* argument = DynamicTo<Argument>(this)) {
     return &argument->parent().symbol_table();
   } else if (auto* basic_block = DynamicTo<BasicBlock>(this)) {
-    return &basic_block->parent().symbol_table();
+    if (auto* function = basic_block->parent()) {
+      return &function->symbol_table();
+    }
+    return nullptr;
   } else if (auto* instruction = DynamicTo<Instruction>(this)) {
     if (auto* basic_block = DynamicTo<BasicBlock>(instruction->parent())) {
-      return &basic_block->parent().symbol_table();
+      if (auto* function = basic_block->parent()) {
+        return &function->symbol_table();
+      }
+      return nullptr;
     }
   }
   return nullptr;

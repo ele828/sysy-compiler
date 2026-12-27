@@ -83,8 +83,8 @@ void IREmitter::VisitFunctionDeclaration(FunctionDeclaration* fun_decl) {
   FunctionScope function_scope(*this);
 
   function_ = function;
-  entry_ = BasicBlock::Create(ctx_, "entry", *function);
-  function_->basic_blocks().Append(entry_);
+  entry_ = BasicBlock::Create(ctx_, "entry");
+  entry_->InsertInto(function_);
 
   builder_.SetInsertPoint(entry_);
   alloca_insert_point_ = entry_->inst_list().end();
@@ -357,8 +357,8 @@ Instruction* IREmitter::EmitBinaryOperation(BinaryOperation* bin_op) {
 
 Instruction* IREmitter::EmitLogicalAndExpr(Type* result_type, Expression* lhs,
                                            Expression* rhs) {
-  BasicBlock* cont_block = BasicBlock::Create(ctx_, "land.end", *function_);
-  BasicBlock* rhs_block = BasicBlock::Create(ctx_, "land.rhs", *function_);
+  BasicBlock* cont_block = BasicBlock::Create(ctx_, "land.end");
+  BasicBlock* rhs_block = BasicBlock::Create(ctx_, "land.rhs");
 
   // Branch on lhs first, if it is false, go to the failure (cont) block.
   EmitBranchOnBoolExpr(lhs, rhs_block, cont_block);
@@ -386,8 +386,8 @@ Instruction* IREmitter::EmitLogicalAndExpr(Type* result_type, Expression* lhs,
 
 Instruction* IREmitter::EmitLogicalOrExpr(Type* result_type, Expression* lhs,
                                           Expression* rhs) {
-  BasicBlock* cont_block = BasicBlock::Create(ctx_, "lor.end", *function_);
-  BasicBlock* rhs_block = BasicBlock::Create(ctx_, "lor.rhs", *function_);
+  BasicBlock* cont_block = BasicBlock::Create(ctx_, "lor.end");
+  BasicBlock* rhs_block = BasicBlock::Create(ctx_, "lor.rhs");
 
   // Branch on lhs first, if it is true, go to the success (cont) block.
   EmitBranchOnBoolExpr(lhs, cont_block, rhs_block);
@@ -417,16 +417,14 @@ void IREmitter::EmitBranchOnBoolExpr(Expression* cond, BasicBlock* true_block,
                                      BasicBlock* false_block) {
   if (auto* bin_op = DynamicTo<BinaryOperation>(cond)) {
     if (bin_op->op() == BinaryOperator::kLAnd) {
-      BasicBlock* lhs_true =
-          BasicBlock::Create(ctx_, "land.lhs.true", *function_);
+      BasicBlock* lhs_true = BasicBlock::Create(ctx_, "land.lhs.true");
       EmitBranchOnBoolExpr(bin_op->lhs(), lhs_true, false_block);
       EmitBlock(lhs_true);
       EmitBranchOnBoolExpr(bin_op->rhs(), true_block, false_block);
       return;
     }
     if (bin_op->op() == BinaryOperator::kLOr) {
-      BasicBlock* lhs_false =
-          BasicBlock::Create(ctx_, "lor.lhs.false", *function_);
+      BasicBlock* lhs_false = BasicBlock::Create(ctx_, "lor.lhs.false");
       EmitBranchOnBoolExpr(bin_op->lhs(), true_block, lhs_false);
       EmitBlock(lhs_false);
       EmitBranchOnBoolExpr(bin_op->rhs(), true_block, false_block);

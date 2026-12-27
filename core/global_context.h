@@ -144,9 +144,10 @@ class GlobalContext final {
   using ConstantArraySet =
       std::unordered_set<unique_value<ConstantArray>, ConstantArrayHash,
                          ConstantArrayEqual>;
+  using ValueNameMap = std::unordered_map<const Value*, ValueName>;
 
-  void AddValueName(const Value* value, ValueName* name);
-  ValueName* RemoveValueName(const Value* value);
+  ValueName* CreateValueName(const Value* value, std::string_view name);
+  void RemoveValueName(const Value* value);
   ValueName* GetValueName(const Value* value);
 
   Zone zone_;
@@ -166,7 +167,7 @@ class GlobalContext final {
   unique_value<ConstantInt> true_value_;
   unique_value<ConstantInt> false_value_;
 
-  std::unordered_map<const Value*, ValueName*> value_names_;
+  ValueNameMap value_names_;
 
   friend class Value;
   friend class Type;
@@ -178,6 +179,7 @@ class GlobalContext final {
   friend class ConstantInt;
   friend class ConstantFP;
   friend class ConstantArray;
+  friend class BasicBlock;
 };
 
 }  // namespace sysy

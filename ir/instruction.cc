@@ -102,7 +102,7 @@ void Instruction::InsertInto(BasicBlock* basic_block,
   parent_ = basic_block;
 
   if (!insert_before.is_valid()) {
-    basic_block->inst_list().Append(this);
+    basic_block->AppendInstruction({}, this);
   } else {
     InsertBefore(&*insert_before);
   }

@@ -217,7 +217,7 @@ void IRWriter::WriteFunctionParameters(Function& function) {
 void IRWriter::WriteFunctionBody(Function& function) {
   os_ << "{";
   os_ << "\n";
-  auto& basic_blocks = function.basic_blocks();
+  auto basic_blocks = function.basic_blocks();
 
   for (auto& basic_block : basic_blocks) {
     if (&basic_block != basic_blocks.begin()->value()) {

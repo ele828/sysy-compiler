@@ -12,26 +12,26 @@ GlobalContext::GlobalContext()
 
 GlobalContext::~GlobalContext() = default;
 
-void GlobalContext::AddValueName(const Value* value, ValueName* name) {
-  value_names_.emplace(value, name);
+ValueName* GlobalContext::CreateValueName(const Value* value,
+                                          std::string_view name) {
+  auto result = value_names_.emplace(value, name);
+  DCHECK(result.second);
+  return &result.first->second;
 }
 
-ValueName* GlobalContext::RemoveValueName(const Value* value) {
+void GlobalContext::RemoveValueName(const Value* value) {
   auto it = value_names_.find(value);
   if (it != value_names_.end()) {
-    ValueName* name = it->second;
     value_names_.erase(it);
-    return name;
   }
-  return {};
 }
 
 ValueName* GlobalContext::GetValueName(const Value* value) {
   auto it = value_names_.find(value);
   if (it != value_names_.end()) {
-    return it->second;
+    return &it->second;
   }
-  return {};
+  return nullptr;
 }
 
 }  // namespace sysy
